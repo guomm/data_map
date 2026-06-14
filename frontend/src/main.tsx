@@ -9,7 +9,7 @@ import {
   FileSearchOutlined,
   UploadOutlined
 } from '@ant-design/icons';
-import { Badge, Button, ConfigProvider, Descriptions, Empty, Input, Layout, Progress, Space, Table, Tag } from 'antd';
+import { Badge, Button, ConfigProvider, Descriptions, Empty, Input, Layout, Progress, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import './styles.css';
 
@@ -24,11 +24,16 @@ type DataTable = {
   platform: 'Doris' | 'Hive';
   database: string;
   table: string;
+  tableComment: string;
+  businessDefinition: string;
   owner: string;
-  updatedAt: string;
+  storageLifecycleDays: number;
   hotDays: number;
   coldDays: number;
-  definition: string;
+  externalUpdatedAt: string;
+  syncedAt: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 type DataField = {
@@ -78,33 +83,48 @@ const tables: DataTable[] = [
     platform: 'Doris',
     database: 'ads',
     table: 'user_profile',
+    tableComment: '用户画像宽表',
+    businessDefinition: '面向增长和运营分析的用户画像宽表，按用户维度聚合基础属性、活跃、交易和偏好标签。',
     owner: '李青',
-    updatedAt: '2026-06-13 09:20',
+    storageLifecycleDays: 395,
     hotDays: 30,
     coldDays: 365,
-    definition: '面向增长和运营分析的用户画像宽表，按用户维度聚合基础属性、活跃、交易和偏好标签。'
+    externalUpdatedAt: '2026-06-13 09:20',
+    syncedAt: '2026-06-13 09:25',
+    createdAt: '2026-06-12 16:30',
+    updatedAt: '2026-06-13 17:20'
   },
   {
     key: '2',
     platform: 'Hive',
     database: 'dwd',
     table: 'event_log',
+    tableComment: '埋点事件明细层',
+    businessDefinition: '埋点事件明细层，保留原始事件上下文，供行为分析和下游宽表加工使用。',
     owner: '王岚',
-    updatedAt: '2026-06-13 08:10',
+    storageLifecycleDays: 187,
     hotDays: 7,
     coldDays: 180,
-    definition: '埋点事件明细层，保留原始事件上下文，供行为分析和下游宽表加工使用。'
+    externalUpdatedAt: '2026-06-13 08:10',
+    syncedAt: '2026-06-13 08:12',
+    createdAt: '2026-06-11 11:15',
+    updatedAt: '2026-06-13 17:25'
   },
   {
     key: '3',
     platform: 'Doris',
     database: 'ads',
     table: 'order_stats',
+    tableComment: '订单主题统计表',
+    businessDefinition: '订单主题统计表，按日期、渠道和商品类目沉淀核心交易指标。',
     owner: '陈越',
-    updatedAt: '2026-06-12 23:40',
+    storageLifecycleDays: 790,
     hotDays: 60,
     coldDays: 730,
-    definition: '订单主题统计表，按日期、渠道和商品类目沉淀核心交易指标。'
+    externalUpdatedAt: '2026-06-12 23:40',
+    syncedAt: '2026-06-12 23:50',
+    createdAt: '2026-06-10 14:00',
+    updatedAt: '2026-06-13 16:50'
   }
 ];
 
@@ -152,16 +172,9 @@ const tableColumns: ColumnsType<DataTable> = [
   { title: '库名', dataIndex: 'database' },
   { title: '表名', dataIndex: 'table', render: value => <strong>{value}</strong> },
   { title: '负责人', dataIndex: 'owner' },
-  { title: '最新更新时间', dataIndex: 'updatedAt' },
-  {
-    title: '冷热周期',
-    render: (_, row) => (
-      <Space size={4}>
-        <Tag color="volcano">热 {row.hotDays} 天</Tag>
-        <Tag color="blue">冷 {row.coldDays} 天</Tag>
-      </Space>
-    )
-  }
+  { title: '最近同步时间', dataIndex: 'syncedAt' },
+  { title: '存储周期', dataIndex: 'storageLifecycleDays', render: value => `${value} 天` },
+  { title: '表 comment', dataIndex: 'tableComment' }
 ];
 
 const jobColumns: ColumnsType<Job> = [
@@ -222,7 +235,7 @@ export function App() {
         }
       }}
     >
-      <Layout className="app-shell">
+      <Layout className="app-shell content-fields-readable input-descriptions-readable">
         <Layout.Sider className="sider" width={236}>
           <div className="brand">
             <DatabaseOutlined />
@@ -279,7 +292,7 @@ export function App() {
               <section className="toolbar table-filter-toolbar" aria-label="表检索筛选">
                 <div className="search-field-combo table-search" aria-label="表检索搜索框">
                   <Input
-                    className="search-control search-field-input"
+                    className="search-control search-field-input content-field-control"
                     placeholder="搜索表名、字段名、负责人"
                     allowClear
                     value={searchText}
@@ -289,15 +302,15 @@ export function App() {
                     搜索
                   </Button>
                 </div>
-                <label className="filter-select">
-                  <select aria-label="平台筛选" value={platformFilter} onChange={event => setPlatformFilter(event.target.value)}>
+                <label className="filter-select compact-filter-select">
+                  <select className="compact-filter-control" aria-label="平台筛选" value={platformFilter} onChange={event => setPlatformFilter(event.target.value)}>
                     <option value="all">全部平台</option>
                     <option value="doris">Doris</option>
                     <option value="hive">Hive</option>
                   </select>
                 </label>
-                <label className="filter-select">
-                  <select aria-label="负责人筛选" value={ownerFilter} onChange={event => setOwnerFilter(event.target.value)}>
+                <label className="filter-select compact-filter-select">
+                  <select className="compact-filter-control" aria-label="负责人筛选" value={ownerFilter} onChange={event => setOwnerFilter(event.target.value)}>
                     <option value="all">全部负责人</option>
                     {[...new Set(tables.map(table => table.owner))].map(owner => (
                       <option key={owner} value={owner}>{owner}</option>
@@ -306,8 +319,8 @@ export function App() {
                 </label>
               </section>
 
-              <div className="content-grid">
-                <section className="panel panel-wide">
+              <div>
+                <section className="panel content-field-surface" aria-label="数据表模块">
                   <div className="panel-title">数据表</div>
                   <Table
                     columns={tableColumns}
@@ -322,20 +335,6 @@ export function App() {
                       }
                     })}
                   />
-                </section>
-
-                <section className="panel" aria-label="表详情面板">
-                  <div className="panel-title">表简介</div>
-                  {visibleSelectedTable ? (
-                    <Descriptions size="small" column={1} bordered>
-                      <Descriptions.Item label="表">{visibleSelectedTable.database}.{visibleSelectedTable.table}</Descriptions.Item>
-                      <Descriptions.Item label="负责人">{visibleSelectedTable.owner}</Descriptions.Item>
-                      <Descriptions.Item label="口径">{visibleSelectedTable.definition}</Descriptions.Item>
-                      <Descriptions.Item label="存储">{visibleSelectedTable.hotDays} 天热数据 / {visibleSelectedTable.coldDays} 天冷数据</Descriptions.Item>
-                    </Descriptions>
-                  ) : (
-                    <Empty description="没有匹配的数据表" />
-                  )}
                 </section>
               </div>
             </>
@@ -435,20 +434,27 @@ function TableDetailPage({ table, onBack }: { table: DataTable; onBack: () => vo
       <section className="panel detail-header">
         <div>
           <h2>{table.database}.{table.table}</h2>
-          <p>{table.definition}</p>
+          <p>{table.businessDefinition}</p>
         </div>
       </section>
       <section className="panel">
         <div className="panel-title">表信息</div>
-        <Descriptions size="small" column={2} bordered>
-          <Descriptions.Item label="平台">{table.platform}</Descriptions.Item>
-          <Descriptions.Item label="库名">{table.database}</Descriptions.Item>
-          <Descriptions.Item label="表名">{table.table}</Descriptions.Item>
-          <Descriptions.Item label="负责人">{table.owner}</Descriptions.Item>
-          <Descriptions.Item label="最新更新时间">{table.updatedAt}</Descriptions.Item>
-          <Descriptions.Item label="冷热周期">{table.hotDays} 天热数据 / {table.coldDays} 天冷数据</Descriptions.Item>
-          <Descriptions.Item label="表口径" span={2}>{table.definition}</Descriptions.Item>
-        </Descriptions>
+        <div className="metadata-info-grid" aria-label="表元信息">
+          <InfoItem label="ID" value={table.key} />
+          <InfoItem label="平台" value={table.platform} />
+          <InfoItem label="库名" value={table.database} />
+          <InfoItem label="表名" value={table.table} />
+          <InfoItem label="负责人" value={table.owner} />
+          <InfoItem label="存储周期" value={`${table.storageLifecycleDays} 天`} />
+          <InfoItem label="热数据天数" value={`${table.hotDays} 天`} />
+          <InfoItem label="冷数据天数" value={`${table.coldDays} 天`} />
+          <InfoItem label="外部更新时间" value={table.externalUpdatedAt} />
+          <InfoItem label="最近同步时间" value={table.syncedAt} />
+          <InfoItem label="创建时间" value={table.createdAt} />
+          <InfoItem label="更新时间" value={table.updatedAt} />
+          <InfoItem label="表 comment" value={table.tableComment} wide />
+          <InfoItem label="表口径" value={table.businessDefinition} wide />
+        </div>
       </section>
       <section className="panel">
         <div className="panel-title">字段信息</div>
@@ -470,6 +476,15 @@ function TableDetailPage({ table, onBack }: { table: DataTable; onBack: () => vo
         </div>
         <LineagePreview tableName={`${table.database}.${table.table}`} depth={Number(lineageDepth)} />
       </section>
+    </div>
+  );
+}
+
+function InfoItem({ label, value, wide = false }: { label: string; value: React.ReactNode; wide?: boolean }) {
+  return (
+    <div className={wide ? 'metadata-info-item metadata-info-item-wide' : 'metadata-info-item'}>
+      <span className="metadata-info-label metadata-info-label-readable">{label}</span>
+      <span className="metadata-info-value metadata-info-value-readable">{value}</span>
     </div>
   );
 }
@@ -707,7 +722,7 @@ function DataSourcePanel() {
         <div className="stacked-sections">
           <div className="toolbar source-toolbar">
             <Input className="search-control" placeholder="搜索 IP / 连接名称" value={sourceKeyword} onChange={event => setSourceKeyword(event.target.value)} />
-            <select aria-label="连接类型检索" value={typeFilter} onChange={event => setTypeFilter(event.target.value)}>
+            <select className="compact-filter-control" aria-label="连接类型检索" value={typeFilter} onChange={event => setTypeFilter(event.target.value)}>
               <option value="all">全部连接类型</option>
               <option value="mysql">MySQL</option>
               <option value="doris">Doris</option>
@@ -730,7 +745,7 @@ function DataSourcePanel() {
           />
         </div>
       ) : (
-        <div className="form-grid">
+        <div className="form-grid single-column-form datasource-config-form" aria-label="数据源配置表单内容">
           <label>
             <span>连接类型</span>
             <select aria-label="连接类型" value={sourceType} onChange={event => setSourceType(event.target.value as SourceType)}>
@@ -774,7 +789,7 @@ function DataSourcePanel() {
             <span>密码</span>
             <input aria-label="密码" type="password" placeholder="加密保存" />
           </label>
-          <div className="form-actions">
+          <div className="form-actions module-bottom-actions left-actions" aria-label="数据源配置操作">
             <Button>测试连接</Button>
             <Button type="primary">保存配置</Button>
           </div>
@@ -806,7 +821,7 @@ function JobsPanel() {
       <h2>后台任务</h2>
       <div className="toolbar job-toolbar">
         <Input className="search-control" placeholder="任务名" value={nameFilter} onChange={event => setNameFilter(event.target.value)} />
-        <select aria-label="任务执行状态" value={statusFilter} onChange={event => setStatusFilter(event.target.value)}>
+        <select className="compact-filter-control" aria-label="任务执行状态" value={statusFilter} onChange={event => setStatusFilter(event.target.value)}>
           <option value="all">全部状态</option>
           <option value="pending">pending</option>
           <option value="running">running</option>
@@ -842,10 +857,10 @@ function DataSourceDetail({ source, onBack }: { source: DataSource; onBack: () =
   return (
     <div className="stacked-sections">
       <PageBackBar label="返回数据源检索" onBack={onBack} />
-      <section className="sub-panel datasource-detail-panel" aria-label="数据源详情内容">
+      <section className="datasource-detail-view" aria-label="数据源详情内容">
         <h2>{draft.name}</h2>
         <div className="panel-title">连接详情</div>
-        <div className="form-grid datasource-detail-form">
+        <div className="form-grid single-column-form datasource-config-form" aria-label="数据源详情表单">
           <label>
             <span>连接名称</span>
             <input aria-label="详情连接名称" value={draft.name} onChange={event => updateDraft({ name: event.target.value })} />
@@ -871,10 +886,6 @@ function DataSourceDetail({ source, onBack }: { source: DataSource; onBack: () =
             <input aria-label="详情默认库" value={draft.database} onChange={event => updateDraft({ database: event.target.value })} />
           </label>
           <label>
-            <span>同步范围</span>
-            <input aria-label="详情同步范围" value={draft.syncScope} onChange={event => updateDraft({ syncScope: event.target.value })} />
-          </label>
-          <label>
             <span>用户名</span>
             <input aria-label="详情用户名" value={draft.username} onChange={event => updateDraft({ username: event.target.value })} />
           </label>
@@ -887,7 +898,7 @@ function DataSourceDetail({ source, onBack }: { source: DataSource; onBack: () =
             <input aria-label="详情配置人" value={draft.owner} onChange={event => updateDraft({ owner: event.target.value })} />
           </label>
         </div>
-        <div className="form-actions module-bottom-actions" aria-label="数据源详情操作">
+        <div className="form-actions module-bottom-actions left-actions" aria-label="数据源详情操作">
           <Button>测试连接</Button>
           <Button type="primary">保存配置</Button>
         </div>

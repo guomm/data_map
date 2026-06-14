@@ -9,6 +9,8 @@ body {
 
 .app-shell {
   min-height: 100vh;
+  --content-field-font-size: 15px;
+  --content-control-height: 40px;
 }
 
 .sider {
@@ -139,13 +141,13 @@ body {
   display: grid;
   grid-template-columns: minmax(260px, 360px) 160px 160px;
   align-items: center;
-  column-gap: 14px;
+  column-gap: 10px;
   row-gap: 10px;
   margin-bottom: 16px;
 }
 
 .table-filter-toolbar {
-  grid-template-columns: minmax(320px, 420px) 168px 168px;
+  grid-template-columns: minmax(320px, 420px) max-content max-content;
 }
 
 .table-search {
@@ -161,7 +163,7 @@ body {
   display: flex;
   align-items: center;
   width: 100%;
-  height: 38px;
+  height: var(--content-control-height);
   overflow: hidden;
   background: #fff;
   border: 1px solid #cbd6e6;
@@ -177,14 +179,15 @@ body {
 .search-control .ant-input,
 .search-control.ant-input-affix-wrapper,
 .search-control .ant-input-wrapper {
-  min-height: 36px;
+  min-height: calc(var(--content-control-height) - 2px);
+  font-size: var(--content-field-font-size);
 }
 
 .search-field-input.ant-input-affix-wrapper {
   flex: 1;
   max-width: none;
-  height: 36px;
-  min-height: 36px;
+  height: calc(var(--content-control-height) - 2px);
+  min-height: calc(var(--content-control-height) - 2px);
   padding: 0 10px;
   border: 0;
   border-radius: 0;
@@ -192,8 +195,8 @@ body {
 }
 
 .search-field-input.ant-input-affix-wrapper .ant-input {
-  height: 36px;
-  line-height: 36px;
+  height: calc(var(--content-control-height) - 2px);
+  line-height: calc(var(--content-control-height) - 2px);
 }
 
 .search-field-input.ant-input-affix-wrapper-focused,
@@ -213,8 +216,8 @@ body {
 
 .search-field-button.ant-btn {
   width: 68px;
-  height: 38px;
-  min-height: 38px;
+  height: var(--content-control-height);
+  min-height: var(--content-control-height);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -227,6 +230,16 @@ body {
   min-width: 0;
 }
 
+.compact-filter-select {
+  width: max-content;
+}
+
+.compact-filter-control {
+  width: auto;
+  min-width: 118px;
+  max-width: 150px;
+}
+
 .filter-select select,
 .form-grid input,
 .form-grid select,
@@ -236,18 +249,19 @@ body {
 .job-toolbar select,
 .source-toolbar select {
   width: 100%;
-  height: 38px;
-  min-height: 38px;
+  height: var(--content-control-height);
+  min-height: var(--content-control-height);
   padding: 0 10px;
   color: #172033;
   background: #fff;
   border: 1px solid #cfd8e6;
   border-radius: 6px;
   font: inherit;
+  font-size: var(--content-field-font-size);
 }
 
 .form-grid textarea {
-  min-height: 84px;
+  min-height: 92px;
   resize: vertical;
 }
 
@@ -335,6 +349,63 @@ body {
   line-height: 1.6;
 }
 
+.metadata-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(280px, 1fr));
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.metadata-info-item {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  min-height: 42px;
+  border-right: 1px solid #dbe3ef;
+  border-bottom: 1px solid #dbe3ef;
+}
+
+.metadata-info-item:nth-child(2n) {
+  border-right: 0;
+}
+
+.metadata-info-item-wide {
+  grid-column: 1 / -1;
+  border-right: 0;
+}
+
+.metadata-info-grid .metadata-info-item:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.metadata-info-label {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  color: #5c6676;
+  background: #f6f9fd;
+  border-right: 1px solid #dbe3ef;
+  white-space: nowrap;
+}
+
+.metadata-info-label-readable {
+  font-size: 14px;
+}
+
+.metadata-info-value {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 8px 12px;
+  color: #172033;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.metadata-info-value-readable {
+  font-size: 15px;
+}
+
 .detail-grid {
   display: grid;
   gap: 16px;
@@ -357,12 +428,13 @@ body {
 }
 
 .lineage-toolbar select {
-  min-height: 34px;
-  padding: 6px 10px;
+  min-height: var(--content-control-height);
+  padding: 0 10px;
   color: #172033;
   background: #fff;
   border: 1px solid #cfd8e6;
   border-radius: 6px;
+  font-size: var(--content-field-font-size);
 }
 
 .mode-switch {
@@ -488,11 +560,11 @@ body {
 }
 
 .job-toolbar {
-  grid-template-columns: minmax(220px, 360px) 160px minmax(360px, 420px);
+  grid-template-columns: minmax(220px, 360px) max-content minmax(360px, 420px);
 }
 
 .source-toolbar {
-  grid-template-columns: minmax(220px, 360px) 180px;
+  grid-template-columns: minmax(220px, 360px) max-content;
   margin-bottom: 0;
 }
 
@@ -511,13 +583,37 @@ body {
 }
 
 .time-range-control input {
-  min-height: 36px;
-  padding: 6px 10px;
+  min-height: var(--content-control-height);
+  padding: 0 10px;
   color: #172033;
   background: #fff;
   border: 1px solid #cbd6e6;
   border-radius: 7px;
   font: inherit;
+  font-size: var(--content-field-font-size);
+}
+
+.content-fields-readable .ant-table-tbody > tr > td,
+.content-fields-readable .ant-empty-description,
+.content-fields-readable .metadata-info-value,
+.content-fields-readable .ant-input,
+.content-fields-readable input,
+.content-fields-readable select,
+.content-fields-readable textarea {
+  font-size: var(--content-field-font-size);
+}
+
+.input-descriptions-readable .form-grid label,
+.input-descriptions-readable .datasource-card label,
+.input-descriptions-readable .field-row label,
+.input-descriptions-readable .sql-input,
+.input-descriptions-readable .lineage-toolbar label {
+  font-size: var(--content-field-font-size);
+}
+
+.content-fields-readable .ant-table-tbody > tr > td {
+  padding-top: 14px;
+  padding-bottom: 14px;
 }
 
 .form-actions {
@@ -526,14 +622,13 @@ body {
   gap: 10px;
 }
 
-.datasource-detail-form {
+.datasource-config-form {
   align-items: end;
 }
 
-.datasource-detail-panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 430px;
+.single-column-form {
+  grid-template-columns: minmax(280px, 520px);
+  max-width: 560px;
 }
 
 .module-bottom-actions {
@@ -541,6 +636,10 @@ body {
   margin-top: auto;
   padding-top: 18px;
   border-top: 1px solid #dbe3ef;
+}
+
+.left-actions {
+  justify-content: flex-start;
 }
 
 .datasource-grid {
@@ -689,7 +788,6 @@ body {
   }
 
   .metrics,
-  .content-grid,
   .action-grid,
   .detail-grid,
   .form-grid,
@@ -702,5 +800,22 @@ body {
 
   .detail-header {
     flex-direction: column;
+  }
+
+  .metadata-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .metadata-info-item {
+    grid-template-columns: 92px minmax(0, 1fr);
+    border-right: 0;
+  }
+
+  .metadata-info-grid .metadata-info-item {
+    border-bottom: 1px solid #dbe3ef;
+  }
+
+  .metadata-info-grid .metadata-info-item:last-child {
+    border-bottom: 0;
   }
 }

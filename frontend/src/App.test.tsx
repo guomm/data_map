@@ -32,12 +32,25 @@ describe('Data map workspace interactions', () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole('row', { name: 'Hive dwd event_log 王岚 2026-06-13 08:10 热 7 天 冷 180 天' }));
+    await user.click(screen.getByRole('row', { name: /Hive dwd event_log 王岚 2026-06-13 08:12 187 天 埋点事件明细层/ }));
 
     expect(screen.getByRole('heading', { level: 1, name: 'dwd.event_log' })).toBeInTheDocument();
     expect(screen.getByText('字段信息')).toBeInTheDocument();
     expect(screen.getByText('event_name')).toBeInTheDocument();
     expect(screen.getByText('血缘信息')).toBeInTheDocument();
+    const tableInfo = screen.getByLabelText('表元信息');
+    expect(tableInfo).toHaveClass('metadata-info-grid');
+    expect(within(tableInfo).getByText('表名')).toHaveClass('metadata-info-label');
+    expect(within(tableInfo).getByText('表名')).toHaveClass('metadata-info-label-readable');
+    expect(within(tableInfo).getByText('event_log')).toHaveClass('metadata-info-value-readable');
+    expect(within(tableInfo).getByText('event_log')).toBeInTheDocument();
+    expect(within(tableInfo).getByText('2026-06-13 08:12')).toBeInTheDocument();
+    expect(within(tableInfo).getByText('2026-06-13 08:10')).toBeInTheDocument();
+    expect(within(tableInfo).getByText('2026-06-13 17:25')).toBeInTheDocument();
+    expect(within(tableInfo).getByText('187 天')).toBeInTheDocument();
+    expect(within(tableInfo).getByText('7 天')).toBeInTheDocument();
+    expect(within(tableInfo).getByText('180 天')).toBeInTheDocument();
+    expect(within(tableInfo).getByText('埋点事件明细层，保留原始事件上下文，供行为分析和下游宽表加工使用。')).toBeInTheDocument();
     expect(screen.getByLabelText('血缘层级')).toHaveValue('1');
     expect(screen.getByRole('button', { name: '上游 5 级' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '返回表检索' })).toBeInTheDocument();
@@ -51,10 +64,13 @@ describe('Data map workspace interactions', () => {
     const toolbar = screen.getByLabelText('表检索筛选');
     const searchBox = screen.getByLabelText('表检索搜索框');
     expect(search).toBeInTheDocument();
+    expect(document.querySelector('.app-shell')).toHaveClass('content-fields-readable');
     expect(searchBox).toHaveClass('search-field-combo');
-    expect(search.closest('.search-control')).toHaveClass('search-field-input');
+    expect(search.closest('.search-control')).toHaveClass('search-field-input', 'content-field-control');
     expect(within(searchBox).getByRole('button', { name: '搜索表' })).toHaveClass('search-field-button');
     expect(toolbar).toHaveClass('table-filter-toolbar');
+    expect(screen.getByLabelText('平台筛选').closest('.filter-select')).toHaveClass('compact-filter-select');
+    expect(screen.getByLabelText('负责人筛选').closest('.filter-select')).toHaveClass('compact-filter-select');
     expect(within(toolbar).queryByText('平台')).not.toBeInTheDocument();
     expect(within(toolbar).queryByText('负责人')).not.toBeInTheDocument();
 
@@ -84,22 +100,26 @@ describe('Data map workspace interactions', () => {
     expect(screen.queryByRole('cell', { name: 'event_log' })).not.toBeInTheDocument();
   });
 
-  it('shows an empty table summary when filters have no matching table', async () => {
+  it('shows an empty table state when filters have no matching table', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     await user.type(screen.getByPlaceholderText('搜索表名、字段名、负责人'), 'order');
     await user.selectOptions(screen.getByLabelText('平台筛选'), 'hive');
 
-    const summaryPanel = screen.getByLabelText('表详情面板');
-    expect(within(summaryPanel).getByText('没有匹配的数据表')).toBeInTheDocument();
-    expect(within(summaryPanel).queryByText('ads.user_profile')).not.toBeInTheDocument();
+    expect(screen.getByText('没有匹配的数据表')).toBeInTheDocument();
+    expect(screen.queryByText('ads.user_profile')).not.toBeInTheDocument();
   });
 
-  it('keeps search page focused on table summary without task or lineage panels', () => {
+  it('shows only the data table module on search page with metadata columns', () => {
     render(<App />);
 
-    expect(screen.getByText('表简介')).toBeInTheDocument();
+    expect(screen.getByLabelText('数据表模块')).toBeInTheDocument();
+    expect(screen.getByLabelText('数据表模块')).toHaveClass('content-field-surface');
+    expect(screen.queryByLabelText('表详情面板')).not.toBeInTheDocument();
+    expect(screen.queryByText('表简介')).not.toBeInTheDocument();
+    const headers = screen.getAllByRole('columnheader').map(header => header.textContent);
+    expect(headers).toEqual(['平台', '库名', '表名', '负责人', '最近同步时间', '存储周期', '表 comment']);
     expect(screen.queryByRole('tab', { name: '任务' })).not.toBeInTheDocument();
     expect(screen.queryByRole('tab', { name: '血缘' })).not.toBeInTheDocument();
   });
@@ -111,6 +131,7 @@ describe('Data map workspace interactions', () => {
     await user.click(screen.getByRole('button', { name: '建表申请' }));
     const fieldPanel = screen.getByLabelText('字段信息配置区');
 
+    expect(document.querySelector('.app-shell')).toHaveClass('input-descriptions-readable');
     expect(screen.getAllByRole('button', { name: '手动配置' })[0]).toHaveClass('active');
     expect(screen.getByRole('heading', { level: 3, name: '表基础信息配置' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 3, name: '字段信息配置' })).toBeInTheDocument();
@@ -172,6 +193,7 @@ describe('Data map workspace interactions', () => {
 
     await user.click(screen.getByRole('button', { name: '后台任务' }));
     expect(screen.getByPlaceholderText('任务名').closest('.search-control')).toBeInTheDocument();
+    expect(screen.getByLabelText('任务执行状态')).toHaveClass('compact-filter-control');
     await user.type(screen.getByPlaceholderText('任务名'), 'execute');
     await user.selectOptions(screen.getByLabelText('任务执行状态'), 'running');
     const timeRange = screen.getByLabelText('任务执行时间范围');
@@ -197,6 +219,7 @@ describe('Data map workspace interactions', () => {
     expect(screen.getByRole('heading', { level: 2, name: '数据源配置' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '数据源检索' })).toHaveClass('active');
     expect(screen.getByLabelText('连接类型检索')).toBeInTheDocument();
+    expect(screen.getByLabelText('连接类型检索')).toHaveClass('compact-filter-control');
     expect(screen.getByPlaceholderText('搜索 IP / 连接名称').closest('.search-control')).toBeInTheDocument();
     expect(screen.queryByPlaceholderText('IP')).not.toBeInTheDocument();
     expect(screen.queryByPlaceholderText('连接名称')).not.toBeInTheDocument();
@@ -209,13 +232,20 @@ describe('Data map workspace interactions', () => {
     expect(screen.getByText('连接详情')).toBeInTheDocument();
     expect(screen.getByLabelText('返回层')).toHaveClass('page-back-bar');
     expect(screen.getByLabelText('数据源详情内容').previousElementSibling).toHaveAttribute('aria-label', '返回层');
+    expect(screen.getByLabelText('数据源详情内容')).toHaveClass('datasource-detail-view');
+    expect(screen.getByLabelText('数据源详情内容')).not.toHaveClass('sub-panel');
+    expect(screen.getByLabelText('数据源详情内容')).not.toHaveClass('datasource-detail-panel');
     expect(screen.getByRole('button', { name: '返回数据源检索' })).toBeInTheDocument();
     expect(screen.getByLabelText('详情连接名称')).toHaveValue('用户生产 MySQL');
     expect(screen.getByLabelText('详情连接类型')).toHaveValue('mysql');
     expect(screen.getByLabelText('详情主机地址')).toHaveValue('10.20.1.15');
     expect(screen.getByLabelText('详情端口')).toHaveValue('3306');
     expect(screen.getByLabelText('详情用户名')).toHaveValue('readonly_user');
+    expect(screen.queryByLabelText('详情同步范围')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('数据源详情表单')).toHaveClass('single-column-form');
+    expect(screen.getByLabelText('数据源详情表单')).toHaveClass('datasource-config-form');
     expect(screen.getByLabelText('数据源详情操作')).toHaveClass('module-bottom-actions');
+    expect(screen.getByLabelText('数据源详情操作')).toHaveClass('left-actions');
     expect(within(screen.getByLabelText('数据源详情操作')).getByRole('button', { name: '保存配置' })).toBeInTheDocument();
     expect(within(screen.getByLabelText('数据源详情操作')).getByRole('button', { name: '测试连接' })).toBeInTheDocument();
   });
@@ -227,12 +257,15 @@ describe('Data map workspace interactions', () => {
     await user.click(screen.getByRole('button', { name: '数据源配置' }));
 
     await user.click(screen.getByRole('button', { name: '数据源配置表单' }));
+    expect(screen.getByLabelText('数据源配置表单内容')).toHaveClass('single-column-form');
     expect(screen.getByLabelText('连接类型')).toBeInTheDocument();
     expect(screen.getByLabelText('MySQL 主机')).toBeInTheDocument();
     expect(screen.queryByLabelText('HiveServer2 地址')).not.toBeInTheDocument();
 
     await user.selectOptions(screen.getByLabelText('连接类型'), 'hive');
     expect(screen.getByLabelText('HiveServer2 地址')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '测试连接' })).toBeInTheDocument();
+    expect(screen.getByLabelText('数据源配置操作')).toHaveClass('module-bottom-actions');
+    expect(screen.getByLabelText('数据源配置操作')).toHaveClass('left-actions');
+    expect(within(screen.getByLabelText('数据源配置操作')).getByRole('button', { name: '测试连接' })).toBeInTheDocument();
   });
 });
