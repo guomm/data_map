@@ -9,3 +9,5 @@ dist/
 .env
 *.db
 *.egg-info/
+logs/*.log
+logs/*.log.*

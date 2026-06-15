@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     worker_id: str = "local-worker"
     worker_poll_interval_seconds: float = 2.0
     connection_secret_key: str = "change-me-in-production"
+    log_dir: str = "logs"
+    log_level: str = "INFO"
+    log_rotation: str = "100 MB"
+    log_retention: str = "14 days"
 
     if SettingsConfigDict is not None:
         model_config = SettingsConfigDict(env_prefix="DATA_MAP_", env_file=".env")
@@ -28,6 +32,10 @@ class Settings(BaseSettings):
             "worker_id": self.worker_id,
             "worker_poll_interval_seconds": self.worker_poll_interval_seconds,
             "connection_secret_key": self.connection_secret_key,
+            "log_dir": self.log_dir,
+            "log_level": self.log_level,
+            "log_rotation": self.log_rotation,
+            "log_retention": self.log_retention,
         }.items():
             env_name = "DATA_MAP_" + name.upper()
             value = values.get(name, os.environ.get(env_name, default))
