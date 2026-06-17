@@ -1,4 +1,5 @@
 from typing import Optional
+from datetime import datetime
 
 from pydantic import BaseModel, Field
 
@@ -20,9 +21,14 @@ class TableResponse(BaseModel):
     table_comment: str
     business_definition: str
     owner_id: Optional[int]
+    owner_name: Optional[str] = None
     storage_lifecycle_days: Optional[int]
     hot_days: Optional[int]
     cold_days: Optional[int]
+    external_updated_at: Optional[datetime] = None
+    synced_at: Optional[datetime] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
 
 
 class GovernanceUpdateRequest(BaseModel):

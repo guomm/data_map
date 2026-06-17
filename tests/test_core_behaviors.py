@@ -104,8 +104,25 @@ class TableRequestServiceTests(unittest.TestCase):
 
         self.assertEqual(TableRequestStatus.APPROVED, approved.status)
         self.assertEqual(ExecutionStatus.PENDING, approved.execution_status)
+        self.assertIsNotNone(request.created_at)
+        self.assertIsNotNone(approved.reviewed_at)
         self.assertEqual("execute_create_table", job.job_type)
         self.assertEqual({"request_id": request.id}, job.payload)
+
+    def test_create_request_preserves_table_comment_and_allows_empty_field_business_definition(self):
+        service = TableRequestService(self.jobs)
+
+        request = service.create_request(
+            platform=Platform.DORIS,
+            database_name="ads",
+            table_name="demo_user",
+            table_comment="测试用户表",
+            fields=[FieldDefinition("user_id", "BIGINT", False, "用户ID", "")],
+            applicant_id=11,
+        )
+
+        self.assertEqual("测试用户表", request.table_comment)
+        self.assertEqual("", request.fields[0].business_definition)
 
 
 if __name__ == "__main__":

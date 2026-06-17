@@ -23,6 +23,12 @@ class BackgroundJob:
     max_attempts: int
     locked_by: Optional[str]
     last_error: Optional[str]
+    job_name: Optional[str] = None
+    trigger_source: str = "manual"
+    schedule_id: Optional[int] = None
+    business_ref_type: Optional[str] = None
+    business_ref_id: Optional[int] = None
+    created_by: Optional[str] = None
 
 
 class BackgroundJobRepository:

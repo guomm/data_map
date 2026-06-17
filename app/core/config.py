@@ -11,6 +11,7 @@ except ModuleNotFoundError:
 class Settings(BaseSettings):
     app_name: str = "Data Map Platform"
     database_url: str = "mysql+pymysql://data_map:data_map@127.0.0.1:3306/data_map"
+    mysql_admin_url: str = ""
     worker_id: str = "local-worker"
     worker_poll_interval_seconds: float = 2.0
     connection_secret_key: str = "change-me-in-production"
@@ -29,6 +30,7 @@ class Settings(BaseSettings):
         for name, default in {
             "app_name": self.app_name,
             "database_url": self.database_url,
+            "mysql_admin_url": self.mysql_admin_url,
             "worker_id": self.worker_id,
             "worker_poll_interval_seconds": self.worker_poll_interval_seconds,
             "connection_secret_key": self.connection_secret_key,

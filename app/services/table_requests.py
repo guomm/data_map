@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Dict, List
 
 from app.domain import ExecutionStatus, FieldDefinition, Platform, TableRequest, TableRequestStatus
@@ -17,6 +18,7 @@ class TableRequestService:
         table_name: str,
         fields: List[FieldDefinition],
         applicant_id: int,
+        table_comment: str = "",
     ) -> TableRequest:
         if not fields:
             raise ValueError("fields are required")
@@ -25,6 +27,7 @@ class TableRequestService:
             platform=platform,
             database_name=database_name,
             table_name=table_name,
+            table_comment=table_comment,
             fields=fields,
             applicant_id=applicant_id,
             status=TableRequestStatus.SUBMITTED,
@@ -41,6 +44,7 @@ class TableRequestService:
         request.execution_status = ExecutionStatus.PENDING
         request.approver_id = approver_id
         request.approval_comment = comment
+        request.reviewed_at = datetime.utcnow()
         self.job_repository.enqueue("execute_create_table", {"request_id": request.id})
         return request
 
@@ -51,10 +55,14 @@ class TableRequestService:
         request.status = TableRequestStatus.REJECTED
         request.approver_id = approver_id
         request.approval_comment = comment
+        request.reviewed_at = datetime.utcnow()
         return request
 
     def get(self, request_id: int) -> TableRequest:
         return self._get(request_id)
+
+    def list_requests(self) -> list[TableRequest]:
+        return list(self._requests.values())
 
     def mark_execution_running(self, request_id: int) -> TableRequest:
         request = self._get(request_id)

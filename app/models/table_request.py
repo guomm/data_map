@@ -21,6 +21,7 @@ class TableRequestModel(Base):
     approval_comment: Mapped[str] = mapped_column(Text, default="", nullable=False)
     generated_ddl: Mapped[str] = mapped_column(Text, default="", nullable=False)
     last_error: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 

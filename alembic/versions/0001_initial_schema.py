@@ -80,6 +80,7 @@ def upgrade() -> None:
         sa.Column("approval_comment", sa.Text(), nullable=False),
         sa.Column("generated_ddl", sa.Text(), nullable=False),
         sa.Column("last_error", sa.Text(), nullable=False),
+        sa.Column("reviewed_at", sa.DateTime(), nullable=True),
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.Column("updated_at", sa.DateTime(), nullable=False),
     )
@@ -95,15 +96,41 @@ def upgrade() -> None:
         sa.Column("ordinal_position", sa.Integer(), nullable=False),
     )
     op.create_table(
+        "job_schedules",
+        sa.Column("id", sa.Integer(), primary_key=True),
+        sa.Column("name", sa.String(128), nullable=False),
+        sa.Column("job_type", sa.String(64), nullable=False),
+        sa.Column("trigger_type", sa.String(32), nullable=False),
+        sa.Column("cron_expr", sa.String(128), nullable=True),
+        sa.Column("interval_seconds", sa.Integer(), nullable=True),
+        sa.Column("payload", sa.Text(), nullable=False),
+        sa.Column("enabled", sa.Boolean(), nullable=False),
+        sa.Column("next_run_at", sa.DateTime(), nullable=False),
+        sa.Column("last_run_at", sa.DateTime(), nullable=True),
+        sa.Column("created_by", sa.String(128), nullable=False),
+        sa.Column("created_at", sa.DateTime(), nullable=False),
+        sa.Column("updated_at", sa.DateTime(), nullable=False),
+    )
+    op.create_table(
         "background_jobs",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("job_type", sa.String(64), nullable=False),
+        sa.Column("job_name", sa.String(128), nullable=True),
+        sa.Column("trigger_source", sa.String(32), nullable=False),
+        sa.Column("schedule_id", sa.Integer(), sa.ForeignKey("job_schedules.id"), nullable=True),
+        sa.Column("business_ref_type", sa.String(64), nullable=True),
+        sa.Column("business_ref_id", sa.Integer(), nullable=True),
         sa.Column("payload", sa.Text(), nullable=False),
         sa.Column("status", sa.String(32), nullable=False),
+        sa.Column("priority", sa.Integer(), nullable=False),
         sa.Column("attempts", sa.Integer(), nullable=False),
         sa.Column("max_attempts", sa.Integer(), nullable=False),
         sa.Column("locked_by", sa.String(128), nullable=True),
         sa.Column("next_run_at", sa.DateTime(), nullable=False),
+        sa.Column("started_at", sa.DateTime(), nullable=True),
+        sa.Column("finished_at", sa.DateTime(), nullable=True),
+        sa.Column("duration_ms", sa.Integer(), nullable=True),
+        sa.Column("created_by", sa.String(128), nullable=True),
         sa.Column("last_error", sa.Text(), nullable=True),
         sa.Column("created_at", sa.DateTime(), nullable=False),
         sa.Column("updated_at", sa.DateTime(), nullable=False),
@@ -134,6 +161,7 @@ def downgrade() -> None:
     op.drop_table("audit_logs")
     op.drop_table("table_lineage")
     op.drop_table("background_jobs")
+    op.drop_table("job_schedules")
     op.drop_table("table_request_fields")
     op.drop_table("table_requests")
     op.drop_table("data_fields")

@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
@@ -45,12 +46,15 @@ class TableRequest:
     platform: Platform
     database_name: str
     table_name: str
+    table_comment: str
     fields: List[FieldDefinition]
     applicant_id: int
     status: TableRequestStatus = TableRequestStatus.SUBMITTED
     execution_status: ExecutionStatus = ExecutionStatus.NOT_STARTED
     approver_id: Optional[int] = None
     approval_comment: str = ""
+    created_at: datetime = field(default_factory=datetime.utcnow)
+    reviewed_at: Optional[datetime] = None
     metadata: Dict[str, Any] = field(default_factory=dict)
 
 
